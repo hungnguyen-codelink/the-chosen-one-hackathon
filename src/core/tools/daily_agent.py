@@ -5,10 +5,10 @@ from typing import Union
 
 from src.utils import get_research_papers_from_data
 
-def load_daily_training_research(paper_index: int) -> List[Dict[str, Any]]:
+def load_daily_training_research(paper_id: str) -> List[Dict[str, Any]]:
     """Load research papers relevant to daily training suggestions"""
     # Get single research paper and wrap in list for consistency
-    research_paper = get_research_papers_from_data(paper_index)
+    research_paper = get_research_papers_from_data(paper_id)
     return [research_paper]  # Return as list
 
 def get_user_training_logs(from_date: Union[str, datetime], to_date: Union[str, datetime]) -> List[Dict[str, Any]]:

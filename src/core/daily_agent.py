@@ -1,10 +1,12 @@
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any, Tuple, Annotated
 import os
 import json
 from datetime import datetime, timedelta
 from enum import Enum, auto
 
 from langchain_core.runnables import Runnable
+from langchain_core.messages import BaseMessage
+from langgraph.graph.message import add_messages
 from langchain_core.prompts import PromptTemplate
 from langchain_core.language_models.chat_models import BaseChatModel
 from langgraph.graph import END, START, StateGraph, MessagesState
@@ -20,12 +22,13 @@ in_memory_saver = InMemorySaver()
 
 class DailyAgentState(MessagesState):
     # Input data - new structure
+    messages: Annotated[List[BaseMessage], add_messages]
     current_form: Dict[str, Any] = Field(default_factory=dict)  # Today's training input
     latest_training: Dict[str, Any] = Field(default_factory=dict)  # Previous training session
     user_profile: Dict[str, Any] = Field(default_factory=dict)
     
     # Research integration
-    paper_index: int = Field(default=0)
+    paper_id: str = Field(default="1")
     matched_research_papers: List[Dict[str, Any]] = Field(default_factory=list)
     
     # Analysis results
@@ -51,7 +54,7 @@ class TrainingAnalysis(Runnable):
         user_characteristics = extract_user_characteristics_from_logs(training_context)
         
         # Match research
-        research_db = load_daily_training_research(state["paper_index"])
+        research_db = load_daily_training_research(state["paper_id"])
         research_findings = format_research_for_daily_prompt(research_db)
         
         # Store matched research in state
@@ -80,7 +83,7 @@ class DailySuggestionAgent(Runnable):
 
     def generate_prompt(self, state: DailyAgentState) -> str:
         # Format research findings
-        current_paper = load_daily_training_research(state["paper_index"])
+        current_paper = load_daily_training_research(state["paper_id"])
         research_findings = format_research_for_daily_prompt(current_paper)
         
         prompt = self.prompt_template.format(
@@ -126,7 +129,7 @@ class DailyPredictionAgent(Runnable):
 
     def generate_prompt(self, state: DailyAgentState) -> str:
         # Format research findings
-        current_paper = load_daily_training_research(state["paper_index"])
+        current_paper = load_daily_training_research(state["paper_id"])
         research_findings = format_research_for_daily_prompt(current_paper)
         
         prompt = self.prompt_template.format(
@@ -241,12 +244,12 @@ class DailyAgent:
         self._add_graph_edges()
         return self.graph.compile(checkpointer=in_memory_saver)
         
-    def invoke(self, training_data: Dict[str, Any], paper_index: int, user_id: str) -> Tuple[DailyTrainingSuggestionResponse, DailyTrainingPredictionResponse]:
+    def invoke(self, training_data: Dict[str, Any], paper_id: str, user_id: str) -> Tuple[DailyTrainingSuggestionResponse, DailyTrainingPredictionResponse]:
         """Run the daily agent and return structured suggestions"""
         inputs = {
             "current_form": training_data.get("current_form", {}),
             "latest_training": training_data.get("latest_training", {}),
-            "paper_index": paper_index, 
+            "paper_id": paper_id, 
         }
         result = self.compiled_graph.invoke(inputs, config={"configurable": {"thread_id": user_id}})
         return result.get("daily_suggestions", DailyTrainingSuggestionResponse(date="", claims=[])), result.get("daily_predictions", DailyTrainingPredictionResponse(date="", predictions=[]))
