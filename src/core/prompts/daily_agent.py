@@ -48,7 +48,7 @@ CRITICAL REQUIREMENTS:
 2. **Modified Value Format**:
    - exercise: String description (e.g. "Easy Recovery Run")
    - duration: Integer (e.g. 1800 for 30 minutes)
-   - intensity: RPE (e.g. 5)
+   - intensity: The intensity of the exercise in RPE (only a number between 1 and 10)
    - rest_time: Integer (e.g. 120 for 2 minutes)
 
 Base your suggestions on:
