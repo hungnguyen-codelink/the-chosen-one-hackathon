@@ -51,7 +51,7 @@ class DailyTrainingType(str, Enum):
 
 class DailyAgentSuggestion(BaseModel):
     type: str = Field(description="The type of the daily training")
-    modified_value: Union[str, int] = Field(description="The modified value - format depends on type: str for exercise, int as string for duration/rest_time, LOW/MODERATE/HIGH for intensity")
+    modified_value: Union[str, int] = Field(description="The modified value - format depends on type: str for exercise, int as string for duration/rest_time, RPE for intensity")
     reasoning: str = Field(description="The reasoning for the suggestion")
     reference: str = Field(description="The reference for the suggestion from the research paper")
 
@@ -64,7 +64,7 @@ class DailyAgentSuggestion(BaseModel):
         from_attributes = True
 
 class DailyTrainingSuggestionResponse(BaseModel):
-    date: str = Field(description="The date of the training log")
+    date: str = Field(description="The date of the training log plus 1 day")
     claims: List[DailyAgentSuggestion] = Field(description="The suggestions for the daily training")
 
     class Config:
@@ -73,4 +73,33 @@ class DailyTrainingSuggestionResponse(BaseModel):
         `from_attributes = True` allows the model to be created from ORM objects.
         """
 
+        from_attributes = True
+
+
+class DailyTrainingPrediction(BaseModel):
+    type: DailyTrainingType = Field(description="The type of the daily training")
+    prediction: str = Field(description="The prediction for the daily training of user in conversational tone not only the prediction")
+
+class DailyTrainingPredictionResponse(BaseModel):
+    date: str = Field(description="The date of the training log plus 1 day")
+    predictions: List[DailyTrainingPrediction] = Field(description="The predictions for the daily training")
+
+    class Config:
+        """
+        Pydantic model configuration.
+        `from_attributes = True` allows the model to be created from ORM objects.
+        """
+        from_attributes = True
+
+
+class DailyTrainingSuggestionAndPredictionResponse(BaseModel):
+    paper_id: int = Field(description="The paper id of the research paper")
+    daily_suggestions: DailyTrainingSuggestionResponse = Field(description="The suggestions for the daily training")
+    daily_predictions: DailyTrainingPredictionResponse = Field(description="The predictions for the daily training")
+
+    class Config:
+        """
+        Pydantic model configuration.
+        `from_attributes = True` allows the model to be created from ORM objects.
+        """
         from_attributes = True

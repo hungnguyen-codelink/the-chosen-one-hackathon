@@ -1,7 +1,7 @@
 import uvicorn
 import os
 from fastapi import FastAPI
-
+from fastapi.middleware.cors import CORSMiddleware
 from src.api.chat import router
 from src.core.settings import settings
 
@@ -12,6 +12,13 @@ os.environ["LANGSMITH_PROJECT_NAME"] = settings.LANGSMITH_PROJECT
 app = FastAPI()
 
 app.include_router(router)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 if __name__ == "__main__":
