@@ -1,5 +1,7 @@
 from typing import List
+
 from pydantic import BaseModel, Field
+
 
 class RecoveryDataByDate(BaseModel):
     date: str = Field(description="The date of the recovery data")
@@ -10,5 +12,8 @@ class RecoveryDataByDate(BaseModel):
     fatigue: int = Field(description="The fatigue level")
     source: str = Field(description="The source of the recovery data")
 
+
 class RecoveryData(BaseModel):
-    days: List[RecoveryDataByDate] = Field(description="The recovery data for the days", default_factory=list)
+    days: List[RecoveryDataByDate] = Field(
+        description="The recovery data for the days", default_factory=list
+    )
