@@ -3,7 +3,6 @@ import os
 import json
 from enum import Enum, auto
 
-from langchain_openai import ChatOpenAI
 from langchain_core.runnables import Runnable
 from langchain_core.prompts import PromptTemplate
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -12,7 +11,7 @@ from pydantic import Field
 from src.core.prompts.daily_agent import daily_analysis_prompt, daily_suggestion_prompt
 from src.core.settings import settings
 from src.schemas.daily_training import DailyTrainingSuggestionResponse, DailyAgentSuggestion
-from src.core.tools.daily_agent import load_daily_training_research, format_research_for_daily_prompt, extract_user_characteristics_from_logs, get_user_training_logs
+from src.core.tools.daily_agent import load_daily_training_research, format_research_for_daily_prompt, extract_user_characteristics_from_logs
 
 os.environ["OPENAI_API_KEY"] = settings.OPENAI_API_KEY
 
@@ -23,6 +22,7 @@ class DailyAgentState(MessagesState):
     
     # Research integration
     paper_index: int = Field(default=0)
+    matched_research_papers: List[Dict[str, Any]] = Field(default_factory=list)
     
     # Analysis results
     training_analysis: str = ""
@@ -67,7 +67,8 @@ class DailySuggestionAgent(Runnable):
 
     def generate_prompt(self, state: DailyAgentState) -> str:
         # Format research findings
-        research_findings = format_research_for_daily_prompt(state.get("matched_research_papers", []))
+        current_paper = load_daily_training_research(state["paper_index"])
+        research_findings = format_research_for_daily_prompt(current_paper)
         
         prompt = self.prompt_template.format(
             training_analysis=state.get("training_analysis", "No analysis available"),
@@ -86,7 +87,6 @@ class DailySuggestionAgent(Runnable):
         except Exception as e:
             # Fallback if structured output fails
             print(f"Structured output failed: {e}")
-            raw_response = self.model.invoke(prompt)
             # Create a basic response structure
             fallback_suggestions = []
             for log in state["training_logs"]:
@@ -158,22 +158,3 @@ class DailyAgent:
         inputs = {"training_logs": training_logs, "paper_index": paper_index}
         result = self.compiled_graph.invoke(inputs)
         return result.get("daily_suggestions", DailyTrainingSuggestionResponse(date="", claims=[]))
-
-if __name__ == "__main__":
-    model = ChatOpenAI(
-        model="gpt-4.1",
-        api_key=settings.OPENAI_API_KEY
-    )
-    
-    # Create daily agent
-    daily_agent = DailyAgent(model=model)
-    
-    # Example input data
-    sample_training_logs = get_user_training_logs("2025-08-22", "2025-08-23")
-
-    print(sample_training_logs)
-    
-    # Run the agent
-    suggestions = daily_agent.invoke(sample_training_logs, paper_index=0)
-
-    print(suggestions)

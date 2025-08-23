@@ -1,5 +1,5 @@
-daily_analysis_prompt = """You are a professional sports scientist and training analyst.
-Your task is to analyze training logs and identify patterns, risks, and opportunities for optimization.
+daily_analysis_prompt = """```
+You are a professional sports scientist providing concise daily training insights.
 
 Training Logs:
 {training_logs}
@@ -9,13 +9,15 @@ User Characteristics:
 
 {research_findings}
 
-Analyze the training data and provide insights about:
-1. Training patterns and trends
-2. Performance indicators and concerns
-3. Injury risk factors or recovery needs
-4. Readiness for upcoming training
+Provide a brief analysis (max 300 words) covering:
 
-Focus on actionable insights that will inform daily training suggestions.
+**Current Status**: One sentence on overall training state
+**Key Concern**: Primary risk or limitation identified
+**Readiness**: High/Medium/Low for next session with reason
+**Today's Focus**: 2-3 specific actionable recommendations
+
+Keep insights practical and immediately actionable. Avoid lengthy explanations.
+```
 """
 
 daily_suggestion_prompt = """You are an expert daily training advisor.
@@ -39,9 +41,9 @@ CRITICAL REQUIREMENTS:
 1. **References MUST be exact quotes from the research papers provided above**. Do not create or paraphrase references. Use the exact text from dailyClaim, recoveryClaim, or programClaim sections.
 2. **Modified Value Format**:
    - exercise: String description (e.g. "Easy Recovery Run")
-   - duration: Integer as string (e.g. "1800" for 30 minutes)
+   - duration: Integer (e.g. 1800 for 30 minutes)
    - intensity: Only "LOW", "MODERATE", or "HIGH" 
-   - rest_time: Integer as string (e.g. "120" for 2 minutes)
+   - rest_time: Integer (e.g. 120 for 2 minutes)
 
 Base your suggestions on:
 1. The user's current status and recent performance
@@ -51,4 +53,8 @@ Base your suggestions on:
 If no research evidence applies to a specific suggestion, do not include that suggestion.
 
 Provide concrete, actionable recommendations with clear reasoning and EXACT research references.
+
+REMEMBER:
+- You are generating daily training suggestions for a long-distance runner on today so please use the last date of the training logs as the output date.
+- Always generate 4 suggestions for exercise, duration, intensity, and rest time.
 """
